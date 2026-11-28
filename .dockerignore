@@ -1,0 +1,9 @@
+.git
+.venv
+__pycache__
+runtime
+*.sqlite*
+*.db
+.env*
+config.ini
+*.log

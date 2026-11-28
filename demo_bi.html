@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>BI fictício - Monitor SLA</title>
+<style>body{font:16px system-ui;margin:40px;color:#202938}table{border-collapse:collapse;width:100%;margin-top:20px}th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left}button,select,input{padding:8px}</style>
+<h1>BI demonstrativo</h1><p>Todos os registros são fictícios. Aplique o filtro para consultar a tabela.</p>
+<label>Cenário <select id="scenario"><option>baseline</option><option>changed</option><option>incomplete</option></select></label>
+<label>Data de referência UTC <input id="reference"></label>
+<button id="apply">Aplicar</button>
+<p id="ready" hidden>Consulta concluída. Total esperado: <span id="total">4</span></p>
+<table id="records"><thead><tr><th>ID</th><th>Grupo</th><th>Situação</th><th>Vencimento UTC</th></tr></thead><tbody></tbody></table>
+<script>
+const data=[['DEMO-001','Suporte','ESTANCADO',8],['DEMO-002','Corretiva','ESTANCADO',48],['DEMO-003','Suporte','ATIVO',5],['DEMO-004','Corretiva','ESTANCADO',-2]];
+document.querySelector('#apply').addEventListener('click',()=>{
+ const scenario=document.querySelector('#scenario').value;
+ const base=Date.parse(document.querySelector('#reference').value);
+ const body=document.querySelector('tbody'); body.replaceChildren();
+ for(const [i,[id,group,state,hours]] of data.entries()){
+  if(scenario==='incomplete'&&i===3)continue;
+  const row=document.createElement('tr');
+  const status=scenario==='changed'&&i!==2?'ATIVO':state;
+  for(const v of [id,group,status,new Date(base+hours*3600000).toISOString()]){const td=document.createElement('td');td.textContent=v;row.append(td)}
+  body.append(row);
+ }
+ document.querySelector('#ready').hidden=false;
+});
+</script>
+</html>
