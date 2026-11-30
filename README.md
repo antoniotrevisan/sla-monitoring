@@ -23,21 +23,32 @@ O objetivo do robô é comparar coletas sucessivas, identificar mudanças releva
 
 O protótipo não reproduz contratos, filtros ou regras específicas de clientes. A migração corporativa para a nuvem não é apresentada como concluída.
 
+## Registro do projeto corporativo
+
+![Alertas de retorno do estancamento no Google Chat, com dados ocultados](docs/alertas-sla.png)
+
+*Captura do sistema corporativo de notificações, com identificação dos chamados e situações ocultadas. A imagem documenta a experiência profissional que motivou o projeto; não é uma saída gerada por este repositório. Os prazos, a formatação e as regras da demonstração são simplificados e podem diferir dos alertas corporativos.*
+
 ## Como funciona
 
-```mermaid
-flowchart TD
-    A[BI demonstrativo] --> B[Coleta com Playwright]
-    B --> C{Validação dos registros}
-    C -->|Incompleta ou inválida| D[Preserva estado anterior]
-    C -->|Válida| E[Compara com estado anterior em SQLite]
-    E --> F{Reativação dentro da janela de prazo?}
-    F -->|Sim| G[Grava evento na fila persistente]
-    F -->|Não| H[Atualiza estado sem novo alerta]
-    G --> I[Notificação simulada ou webhook de teste]
-    I --> J{Envio bem-sucedido?}
-    J -->|Sim| K[Marca como enviado]
-    J -->|Não| L[Mantém pendente para próximo ciclo]
+```text
+BI demonstrativo → Playwright → Validação
+                                    │
+                  Inválida ─────────┴──── Válida
+                      │                     │
+              Preserva estado         SQLite: compara estados
+                                            │
+                                   Reativação no prazo?
+                                   │                 │
+                                  Não               Sim
+                                   │                 │
+                            Atualiza estado     Fila persistente
+                                                     │
+                                             Simulação / webhook
+                                               │            │
+                                            Sucesso       Falha
+                                               │            │
+                                             Enviado     Pendente
 ```
 
 A primeira coleta estabelece uma referência e não dispara alertas. Nas coletas seguintes, o sistema verifica se um registro passou de ESTANCADO para ATIVO e se o vencimento está dentro da janela configurada (24 horas por padrão, sem incluir prazos já vencidos).
@@ -89,7 +100,14 @@ python -m venv .venv
 .\.venv\Scripts\python.exe monitor.py --demo --db runtime/demo.sqlite3
 ```
 
-No Linux/macOS, substitua o executável Windows dos comandos acima por `.venv/bin/python`.
+No Linux/macOS:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m playwright install chromium
+.venv/bin/python monitor.py --demo --db runtime/demo.sqlite3
+```
 
 A opção `--demo` executa três coletas sucessivas no mesmo banco e requer um banco novo. Para repetir, escolha outro nome de banco em `--db`.
 
@@ -107,7 +125,7 @@ Para verificar a rejeição de uma coleta incompleta após a demonstração:
 .\.venv\Scripts\python.exe monitor.py --scenario incomplete --db runtime/demo.sqlite3
 ```
 
-A execução deve encerrar com código 1, sem substituir o estado anterior.
+A execução deve encerrar com código 1, sem substituir o estado anterior. Nesta demonstração, o conjunto de IDs é fixo: a inclusão ou remoção de registros também é rejeitada após a primeira coleta. Uma integração real exigiria distinguir mudanças legítimas de coletas incompletas.
 
 ### Execução periódica
 
@@ -140,6 +158,8 @@ O Dockerfile demonstra uma alternativa de empacotamento, ainda não validada nes
 ```text
 sla-monitoring/
   README.md          Documentação do projeto
+  docs/
+    alertas-sla.png  Captura corporativa com dados ocultados
   monitor.py         Orquestração e execução periódica
   collector.py       Coleta com Playwright
   store.py           Validação, estados e fila SQLite
@@ -154,11 +174,11 @@ sla-monitoring/
 
 ## Validação da demonstração
 
-- Sete testes unitários aprovados.
+- Sete testes unitários aprovados na revisão do ZIP publicado em 30/11/2026.
 - Coleta com Chromium/Playwright e execução dos três cenários do modo `--demo` verificadas em Linux.
 - A coleta incompleta foi testada com o navegador e rejeitada sem alteração dos registros.
 - Envio real via Google Chat, build Docker e execução no Windows ainda não validados.
 
 ## Privacidade
 
-O projeto é destinado a estudo e portfólio profissional. Não utiliza nomes de clientes, chamados reais, URLs corporativas, credenciais ou códigos originais de terceiros. As regras e os registros desta demonstração são simplificados para permitir uma reprodução independente.
+O projeto é destinado a estudo e portfólio profissional. O código e os dados executáveis não utilizam nomes de clientes, chamados reais, URLs corporativas, credenciais ou códigos originais de terceiros. A captura corporativa na documentação tem seus identificadores e situações ocultados. As regras e os registros desta demonstração são simplificados para permitir uma reprodução independente.
