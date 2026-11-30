@@ -85,10 +85,6 @@ Nesta demonstração de portfólio, a IA também auxiliou na criação de uma im
 - Investigação de alternativas para execução periódica sem depender de um computador pessoal.
 - Proteção de credenciais, registros e configurações privadas.
 
-## Impacto esperado
-
-A automação foi desenvolvida para auxiliar a equipe de SLA, reduzir verificações manuais e retrabalho e melhorar a identificação de demandas próximas ao vencimento. Não são apresentados indicadores quantitativos de economia de tempo ou produtividade sem medição validada.
-
 ## Executar a demonstração
 
 Requisitos: Python 3.10 ou superior e acesso à instalação do Chromium do Playwright. No Windows, abra a pasta do projeto no VS Code e execute no PowerShell:
@@ -171,14 +167,3 @@ sla-monitoring/
   .dockerignore      Exclusões do contexto Docker
   .gitignore         Exclusões de dados e configurações locais
 ```
-
-## Validação da demonstração
-
-- Sete testes unitários aprovados na revisão do ZIP publicado em 30/11/2026.
-- Coleta com Chromium/Playwright e execução dos três cenários do modo `--demo` verificadas em Linux.
-- A coleta incompleta foi testada com o navegador e rejeitada sem alteração dos registros.
-- Envio real via Google Chat, build Docker e execução no Windows ainda não validados.
-
-## Privacidade
-
-O projeto é destinado a estudo e portfólio profissional. O código e os dados executáveis não utilizam nomes de clientes, chamados reais, URLs corporativas, credenciais ou códigos originais de terceiros. A captura corporativa na documentação tem seus identificadores e situações ocultados. As regras e os registros desta demonstração são simplificados para permitir uma reprodução independente.
