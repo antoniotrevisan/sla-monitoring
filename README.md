@@ -2,8 +2,6 @@
 
 Sistema web de acompanhamento de protocolos e prazos contratuais, desenvolvido com apoio de inteligência artificial para automatizar atividades operacionais de uma equipe de SLA (Service Level Agreement).
 
-**O sistema está em produção, hospedado no servidor interno da empresa e utilizado pela equipe no acompanhamento das demandas de melhorias.**
-
 ## Contexto e objetivo
 
 O projeto surgiu da necessidade de acompanhar protocolos, prazos, situações e sinalizações de forma centralizada. A rotina exigia consultas recorrentes ao BI, conferência de informações e controles manuais para identificar demandas que precisavam de atenção.
@@ -12,7 +10,7 @@ Desenvolvi uma aplicação que integra a coleta automatizada de dados ao acompan
 
 ## Sistema em produção
 
-![Interface do Monitor de Melhorias em produção](docs/monitor-melhorias.png)
+![Interface do Monitor de Melhorias em produção](./monitor-melhorias.png)
 
 *Captura da aplicação corporativa em produção, com identificações internas ocultadas.*
 
