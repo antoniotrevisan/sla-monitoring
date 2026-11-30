@@ -1,134 +1,184 @@
-# Workflow Automation | Monitor de Melhorias
+# SLA Monitoring
 
-Sistema web de acompanhamento de protocolos e prazos contratuais, desenvolvido com apoio de inteligência artificial para automatizar atividades operacionais de uma equipe de SLA (Service Level Agreement).
+Robô de monitoramento de prazos e mudanças de situação, desenvolvido com Python, Playwright e SQLite. Projeto de portfólio inspirado em uma necessidade real de uma equipe de SLA, com apoio de inteligência artificial.
+
+> Este repositório contém uma implementação demonstrativa independente, construída com auxílio de IA e dados inteiramente fictícios. Não contém o código original, os dados, as credenciais ou as integrações privadas do ambiente corporativo.
 
 ## Contexto e objetivo
 
-O projeto surgiu da necessidade de acompanhar protocolos, prazos, situações e sinalizações de forma centralizada. A rotina exigia consultas recorrentes ao BI, conferência de informações e controles manuais para identificar demandas que precisavam de atenção.
+No ambiente corporativo, o acompanhamento de chamados e prazos contratuais exigia consultas recorrentes ao BI e verificações manuais das situações dos registros. Como integrante da equipe de SLA, identifiquei a oportunidade de automatizar parte desse acompanhamento, sinalizando mudanças que demandavam atenção e reduzindo a necessidade de consultas repetitivas.
 
-Desenvolvi uma aplicação que integra a coleta automatizada de dados ao acompanhamento operacional, permitindo que a equipe consulte as informações pelo navegador, identifique prioridades e concentre seu tempo na análise e no tratamento das demandas, em vez de repetir consultas e organizar registros manualmente.
+O objetivo do robô é comparar coletas sucessivas, identificar mudanças relevantes e encaminhar notificações à equipe, auxiliando na gestão de prazos. Diferentemente de um dashboard de gestão, o foco deste projeto é a execução periódica e a comunicação proativa de ocorrências.
 
-## Sistema em produção
+## Experiência corporativa e escopo da demonstração
 
-![Interface do Monitor de Melhorias em produção](./monitor-melhorias.png)
+| Experiência no projeto corporativo | Implementação neste repositório |
+| --- | --- |
+| Consultas recorrentes ao BI com Python e Playwright | Página de BI fictícia com filtro e tabela HTML |
+| Comparação de situações e prazos | Comparação de snapshots consecutivos em SQLite |
+| Alertas para demandas que voltam a ficar ativas | Regra demonstrativa para transição ESTANCADO → ATIVO |
+| Notificações pelo Google Chat | Mensagens simuladas no terminal; webhook de teste opcional |
+| Execução periódica | Intervalo configurável pela linha de comando |
+| Investigação de Docker e Azure para execução independente de um PC | Dockerfile de exemplo, ainda não validado |
 
-*Captura da aplicação corporativa em produção, com identificações internas ocultadas.*
+O protótipo não reproduz contratos, filtros ou regras específicas de clientes. A migração corporativa para a nuvem não é apresentada como concluída.
 
-A aplicação reúne:
+## Registro do projeto corporativo
 
-- Indicadores de protocolos em aberto, próximos do vencimento e vencidos.
-- Pesquisa, filtros por cliente, situação e estado do prazo.
-- Acompanhamento de protocolos estancados, orçamentos e sinalizações da equipe.
-- Atualização automatizada das informações a partir do BI e identificação de mudanças nos registros.
-- Armazenamento centralizado de informações operacionais e histórico de atualizações.
+![Alertas de retorno do estancamento no Google Chat, com dados ocultados](docs/alertas-sla.png)
 
-## Automação e arquitetura
+*Captura do sistema corporativo de notificações, com identificação dos chamados e situações ocultadas. A imagem documenta a experiência profissional que motivou o projeto; não é uma saída gerada por este repositório. Os prazos, a formatação e as regras da demonstração são simplificados e podem diferir dos alertas corporativos.*
 
-A integração com o BI é realizada por um robô desenvolvido em Python com Playwright, responsável por automatizar a navegação, aplicar filtros e extrair informações dos protocolos. Os dados passam por validações antes de serem publicados para consumo da aplicação.
-
-O sistema corporativo é hospedado em Windows Server com IIS e acesso via HTTPS. O frontend é desenvolvido em HTML, CSS e JavaScript, com um backend em Python para processamento das informações e operações da aplicação.
-
-Utilizei SQLite para persistir informações compartilhadas, configurações e registros operacionais no servidor. O fluxo de atualização também conta com mecanismos de integridade, backups e proteção dos arquivos internos, evitando a publicação de dados inconsistentes.
+## Como funciona
 
 ```text
-BI corporativo
-     |
-     v
-Python + Playwright: coleta e tratamento
-     |
-     v
-Validação e publicação dos dados
-     |
-     v
-Persistência e estado da aplicação (SQLite / arquivos de dados)
-     |
-     v
-Backend Python <--> Interface web (HTML, CSS e JavaScript)
-                         |
-                         v
-                Acompanhamento pela equipe
+BI demonstrativo → Playwright → Validação
+                                    │
+                  Inválida ─────────┴──── Válida
+                      │                     │
+              Preserva estado         SQLite: compara estados
+                                            │
+                                   Reativação no prazo?
+                                   │                 │
+                                  Não               Sim
+                                   │                 │
+                            Atualiza estado     Fila persistente
+                                                     │
+                                             Simulação / webhook
+                                               │            │
+                                            Sucesso       Falha
+                                               │            │
+                                             Enviado     Pendente
 ```
 
-## Alertas e notificações
+A primeira coleta estabelece uma referência e não dispara alertas. Nas coletas seguintes, o sistema verifica se um registro passou de ESTANCADO para ATIVO e se o vencimento está dentro da janela configurada (24 horas por padrão, sem incluir prazos já vencidos).
 
-O acompanhamento de prazos inclui regras para sinalização de demandas que precisam de atenção. O projeto também contempla a configuração de alertas individualizados por protocolo, com antecedência de vencimento e múltiplos destinatários de e-mail, permitindo direcionar notificações às pessoas responsáveis pelo acompanhamento.
-
-A implementação disponível neste repositório apresenta a lógica de configuração, geração e deduplicação de alertas, tanto na interface quanto em uma caixa de saída de e-mail de demonstração, sem disparos SMTP reais.
+A publicação de estados e a criação de eventos ocorrem na mesma transação SQLite. Os eventos possuem identificadores únicos por transição, e a fila de notificações registra tentativas e envios. A coleta incompleta é rejeitada antes de alterar o estado anterior.
 
 ## Tecnologias
 
 | Tecnologia | Aplicação |
 | --- | --- |
-| Python | Backend, automação e regras de negócio |
-| Playwright | Navegação automatizada e extração de dados do BI |
-| SQLite | Persistência de registros, histórico e configurações de alertas |
-| HTML, CSS e JavaScript | Interface web e comunicação com a API |
-| Windows Server, IIS e HTTPS | Hospedagem e acesso ao sistema corporativo |
-| Git e GitHub | Versionamento e documentação da implementação de portfólio |
+| Python | Orquestração, processamento e regras de negócio |
+| Playwright | Interação automatizada com a interface de BI fictícia |
+| SQLite / SQL | Estados, fila de notificações e histórico de coletas |
+| HTML e JavaScript | Simulação da interface de consulta |
+| JSON | Estrutura de dados e mensagens do webhook |
+| Google Chat / Webhook | Canal de notificação, simulado por padrão |
+| Docker | Exemplo de empacotamento para execução isolada |
+| Microsoft Azure | Tecnologia explorada no projeto corporativo |
+| Git e GitHub | Versionamento e documentação |
 
-## Inteligência artificial aplicada ao desenvolvimento
+## Uso de inteligência artificial
 
-Utilizei ferramentas de IA como apoio durante o desenvolvimento, desde a estruturação da aplicação até a investigação de falhas e evolução das funcionalidades. Entre as aplicações estão a exploração de soluções técnicas, aprendizado de bibliotecas, construção e revisão de código, interpretação de logs, análise de erros e preparação de testes.
+Utilizei IA como apoio ao desenvolvimento do projeto corporativo, especialmente na estruturação de automações, exploração de alternativas de integração, investigação de erros, interpretação de logs e aprendizado de novas tecnologias.
 
-A utilização de IA foi combinada com a análise das necessidades da equipe, testes de comportamento e validação dos resultados. O robô em execução utiliza código e regras determinísticas, sem depender de um modelo de linguagem para processar os protocolos.
+Nesta demonstração de portfólio, a IA também auxiliou na criação de uma implementação independente e na elaboração dos testes. As regras do robô são determinísticas: não é necessário um modelo de linguagem durante a execução. O objetivo é demonstrar o uso de IA no processo de construção e resolução de problemas, sem confundir automação convencional com um agente de IA.
 
-## Participação e impacto operacional
+## Desafios técnicos
 
-Minha atuação envolveu a identificação do problema, o desenvolvimento do frontend e do backend, a automação das consultas ao BI, a integração entre os componentes, os testes, a implantação e a manutenção do sistema.
+- Gerenciamento de sessões e autenticação em ferramentas de BI no contexto corporativo.
+- Aplicação de filtros e coleta consistente dos registros.
+- Detecção de alterações relevantes entre consultas sucessivas.
+- Persistência de estados entre execuções.
+- Redução de notificações repetidas e tratamento de falhas de envio.
+- Investigação de alternativas para execução periódica sem depender de um computador pessoal.
+- Proteção de credenciais, registros e configurações privadas.
 
-A principal contribuição do projeto é transformar um processo recorrente de consulta e conferência manual em um fluxo automatizado e centralizado. Isso facilita a identificação de demandas prioritárias, reduz atividades repetitivas e retrabalho e libera tempo da equipe para atividades de análise e acompanhamento. Não foram realizadas medições que permitam quantificar a economia de tempo neste portfólio.
+## Impacto esperado
 
-## Código e execução
+A automação foi desenvolvida para auxiliar a equipe de SLA, reduzir verificações manuais e retrabalho e melhorar a identificação de demandas próximas ao vencimento. Não são apresentados indicadores quantitativos de economia de tempo ou produtividade sem medição validada.
 
-Por confidencialidade, este repositório contém uma implementação independente de portfólio, reconstruída com apoio do ChatGPT, com dados de exemplo e sem acesso ao ambiente corporativo. A captura acima documenta o sistema original. A versão pública executa localmente e não deve ser exposta como serviço público.
+## Executar a demonstração
 
-### Estrutura
-
-| Arquivo | Responsabilidade |
-| --- | --- |
-| `app.py` | API HTTP e servidor local |
-| `workflow/collector.py` | Coleta automatizada via Playwright |
-| `workflow/store.py` | Persistência em SQLite e regras de negócio |
-| `web/index.html` | Dashboard e integração com a API |
-| `run_collection.py` | Disparo da coleta pelo terminal |
-| `tests/test_store.py` | Testes automatizados |
-
-### Como executar
-
-Requisitos: Python 3.10 ou superior e acesso à internet para instalar as dependências e o Chromium. Execute os comandos na raiz do repositório.
-
-**Windows (PowerShell)**
+Requisitos: Python 3.10 ou superior e acesso à instalação do Chromium do Playwright. No Windows, abra a pasta do projeto no VS Code e execute no PowerShell:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m playwright install chromium
-.\.venv\Scripts\python.exe app.py
+.\.venv\Scripts\python.exe monitor.py --demo --db runtime/demo.sqlite3
 ```
 
-**Linux/macOS**
+No Linux/macOS:
 
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m playwright install chromium
-.venv/bin/python app.py
+.venv/bin/python monitor.py --demo --db runtime/demo.sqlite3
 ```
 
-Com a aplicação em execução, abra `http://127.0.0.1:8765` no navegador. O banco SQLite é criado automaticamente na pasta `runtime/`.
+A opção `--demo` executa três coletas sucessivas no mesmo banco e requer um banco novo. Para repetir, escolha outro nome de banco em `--db`.
 
-### Roteiro de execução
+Resultado esperado:
 
-1. Selecione **Coleta padrão** e execute o robô para carregar os oito registros de exemplo.
-2. Configure um alerta para DEMO-102, com antecedência de três dias, na interface e por e-mail (`equipe@example.com`).
-3. Verifique os alertas novamente para observar a prevenção de duplicidade.
-4. Execute o cenário de mudança de situação para visualizar o histórico de DEMO-101.
-5. Execute o cenário de coleta incompleta para verificar a rejeição dos dados e a preservação do estado anterior.
+| Ciclo | Registros | Mudanças de situação | Novos alertas | Enviados (simulação) |
+| --- | ---: | ---: | ---: | ---: |
+| Referência inicial | 4 | 0 | 0 | 0 |
+| Mudança de situação | 4 | 3 | 1 | 1 |
+| Repetição | 4 | 0 | 0 | 0 |
 
-### Testes
+Para verificar a rejeição de uma coleta incompleta após a demonstração:
 
-```bash
-python -m unittest discover -s tests -v
+```powershell
+.\.venv\Scripts\python.exe monitor.py --scenario incomplete --db runtime/demo.sqlite3
 ```
 
-Os quatro testes unitários foram aprovados. A extração de registros via Playwright foi verificada separadamente com HTML local. A execução integrada pelo navegador/API ainda precisa ser confirmada em um ambiente que permita ao Chromium acessar o servidor local.
+A execução deve encerrar com código 1, sem substituir o estado anterior. Nesta demonstração, o conjunto de IDs é fixo: a inclusão ou remoção de registros também é rejeitada após a primeira coleta. Uma integração real exigiria distinguir mudanças legítimas de coletas incompletas.
+
+### Execução periódica
+
+```powershell
+.\.venv\Scripts\python.exe monitor.py --scenario changed --interval 900 --db runtime/periodic.sqlite3
+```
+
+O comando executa a consulta a cada 15 minutos após o fim do ciclo anterior. Para encerrar, use Ctrl+C. Como a fonte é sintética e o cenário é fixo, os ciclos seguintes não produzem novas transições. Para observar mudanças de cenário, utilize `--demo`.
+
+### Testes automatizados
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest -v
+```
+
+Os testes verificam a ausência de alertas na primeira coleta, a regra de reativação, a janela de prazo, a rejeição de IDs duplicados e coletas incompletas, a prevenção de novos alertas para o mesmo estado e a recuperação de falhas no envio.
+
+### Google Chat e segurança
+
+O padrão é **simulação no terminal**: nenhum dado é enviado a um serviço externo. O módulo `notifier.py` contém uma opção de envio para um espaço de teste no Google Chat. Para utilizá-la, é necessário configurar a variável de ambiente `GOOGLE_CHAT_WEBHOOK` com um webhook próprio de teste e informar `--send-live`, usando um banco exclusivo para os testes reais (diferente dos bancos de simulação). Nunca publique o valor do webhook.
+
+O envio real não foi testado nesta demonstração. Execute apenas uma instância por banco. Uma falha entre o aceite da mensagem pelo serviço externo e a confirmação local pode causar reenvio; a fila não oferece garantia de entrega exatamente uma vez.
+
+### Docker e Azure
+
+O Dockerfile demonstra uma alternativa de empacotamento, ainda não validada neste ambiente. Uma implantação em nuvem exigiria configuração de segredos, armazenamento persistente para SQLite, controle de instância única, monitoramento e adaptação da fonte de dados. Nenhuma implantação Azure é realizada por este repositório.
+
+## Estrutura
+
+```text
+sla-monitoring/
+  README.md          Documentação do projeto
+  docs/
+    alertas-sla.png  Captura corporativa com dados ocultados
+  monitor.py         Orquestração e execução periódica
+  collector.py       Coleta com Playwright
+  store.py           Validação, estados e fila SQLite
+  notifier.py        Notificações e tratamento de falhas
+  demo_bi.html       Interface de BI com dados fictícios
+  test_monitor.py    Testes automatizados
+  requirements.txt   Dependências
+  Dockerfile         Exemplo de empacotamento
+  .dockerignore      Exclusões do contexto Docker
+  .gitignore         Exclusões de dados e configurações locais
+```
+
+## Validação da demonstração
+
+- Sete testes unitários aprovados na revisão do ZIP publicado em 30/11/2026.
+- Coleta com Chromium/Playwright e execução dos três cenários do modo `--demo` verificadas em Linux.
+- A coleta incompleta foi testada com o navegador e rejeitada sem alteração dos registros.
+- Envio real via Google Chat, build Docker e execução no Windows ainda não validados.
+
+## Privacidade
+
+O projeto é destinado a estudo e portfólio profissional. O código e os dados executáveis não utilizam nomes de clientes, chamados reais, URLs corporativas, credenciais ou códigos originais de terceiros. A captura corporativa na documentação tem seus identificadores e situações ocultados. As regras e os registros desta demonstração são simplificados para permitir uma reprodução independente.
